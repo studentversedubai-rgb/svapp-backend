@@ -4,7 +4,10 @@ Authentication Router
 Handles OTP-based authentication and Profile Management.
 """
 
+import base64
+
 from fastapi import APIRouter, Depends, Request, Form, File, UploadFile, HTTPException
+from fastapi.responses import JSONResponse
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from app.modules.auth.schemas import (
     SendOTPRequest,
@@ -22,6 +25,8 @@ from app.modules.auth.schemas import (
     VerifyPersonalEmailOTPRequest,
 )
 from app.modules.auth.service import auth_service
+from app.core.config import Settings, get_settings
+from app.modules.auth.wallet import create_student_pass
 from app.core.security import get_current_user, get_current_user_no_device_check
 from typing import Dict, Any, Optional
 
@@ -295,6 +300,19 @@ async def get_me(current_user: Dict = Depends(get_current_user)):
          profile.full_name = f"{profile.first_name} {profile.last_name}"
     
     return ProfileResponse(data=profile)
+
+
+@router.post("/profile/wallet-pass")
+def issue_wallet_pass(
+    current_user: Dict = Depends(get_current_user),
+    settings: Settings = Depends(get_settings),
+):
+    # get_current_user enforces approval, including existing accounts that predate review status.
+    wallet_pass = create_student_pass(current_user, settings)
+    return JSONResponse(
+        {"pass": base64.b64encode(wallet_pass).decode("ascii")},
+        headers={"Cache-Control": "no-store"},
+    )
 
 
 @router.put("/profile", response_model=ProfileResponse)

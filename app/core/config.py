@@ -98,6 +98,13 @@ class Settings(BaseSettings):
     POSTMARK_API_KEY: str = ""
     REVIEW_FROM_ADDRESS: str = "register@studentverse.app"
     EXPO_ACCESS_TOKEN: str = ""
+
+    # Apple Wallet pass signing credentials (server-side only)
+    APPLE_WALLET_PASS_TYPE_ID: str = ""
+    APPLE_WALLET_TEAM_ID: str = ""
+    APPLE_WALLET_SIGNING_P12_BASE64: str = ""
+    APPLE_WALLET_SIGNING_P12_PASSWORD: str = ""
+    APPLE_WALLET_WWDR_CERT_BASE64: str = ""
     
     # ================================
     # SV ORBIT
